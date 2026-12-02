@@ -1,48 +1,40 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#define maxxsize 200000
-void generatetest(char *filename, int size) {
-    FILE *f = fopen(filename, "w");
-    if (!f) return;
-    for (int i = 0; i < size; i++) {
-        fprintf(f, "%d ", rand());
-    }
-    fprintf(f, "\n");
-    fclose(f);
-}
+#include "list.h"
+#include "sort.h"
+#include "fileio.h"
 int main() {
-    int *arr1 = (int*)malloc(maxxsize * sizeof(int));
-    int *arr2 = (int*)malloc(maxxsize * sizeof(int));
-    if (!arr1 || !arr2) {
-        printf("Ошибка выделения памяти\n");
-        return 1;
-    }
+    srand(time(NULL));
     int sizes[] = {1000, 5000, 10000, 20000, 50000, 100000};
-    int numsizes = sizeof(sizes) / sizeof(sizes[0]);
-    printf("Размер, Selection_Sort_сек, Quick_Sort_сек\n");
-    for (int i = 0; i < numsizes; i++) {
+    printf("Размер, Selection, Quick\n");
+    for (int i = 0; i < 6; i++) {
         int size = sizes[i];
-        char filename[50];
-        sprintf(filename, "test_%d.txt", size);
-        generatetest(filename, size);
-        FILE *f = fopen(filename, "r");
-        int read_size1 = readline(f, arr1, maxxsize);
+        char fname[50];
+        sprintf(fname, "test_%d.txt", size);
+        FILE *f = fopen(fname, "w");
+        for (int j = 0; j < size; j++) fprintf(f, "%d ", rand());
+        fprintf(f, "\n");
         fclose(f);
-        f = fopen(filename, "r");
-        int read_size2 = readline(f, arr2, maxxsize);
+        List l1, l2;
+        list_init(&l1);
+        list_init(&l2);
+        f = fopen(fname, "r");
+        read_line_into_list(f, &l1);
         fclose(f);
-        clock_t start = clock();
-        selection_sort(arr1, read_size1);
-        clock_t end = clock();
-        double time_selection = (double)(end - start) / CLOCKS_PER_SEC;
-        start = clock();
-        quick_sort_wrapper(arr2, read_size2);
-        end = clock();
-        double time_quick = (double)(end - start) / CLOCKS_PER_SEC;
-        printf("%d, %f, %f\n", size, time_selection, time_quick);
+        f = fopen(fname, "r");
+        read_line_into_list(f, &l2);
+        fclose(f);
+        clock_t t1 = clock();
+        selection_sort_list(&l1);
+        clock_t t2 = clock();
+        quick_sort_list(&l2);
+        clock_t t3 = clock();
+        printf("%d, %f, %f\n", size,
+            (double)(t2-t1)/CLOCKS_PER_SEC,
+            (double)(t3-t2)/CLOCKS_PER_SEC);
+        list_free(&l1);
+        list_free(&l2);
     }
-    free(arr1);
-    free(arr2);
     return 0;
 }

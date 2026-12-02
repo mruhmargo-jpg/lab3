@@ -1,10 +1,10 @@
 #include "queue.h"
 #include <stdio.h>
-void init(Queue *q) {
+void queueinit(Queue *q) {
     q->start = 0;
     q->end = -1;
 }
-void push(Queue *q, int value) {
+void queuepush(Queue *q, int value) {
     if (q->end + 1 >= maxelem) {
         printf("Очередь переполнена!\n");
         return;
@@ -12,7 +12,7 @@ void push(Queue *q, int value) {
     q->end++;
     q->data[q->end] = value;
 }
-void print(Queue *q) {
+void queueprint(Queue *q) {
     if (q->end == -1) {
         printf("Очередь пуста\n");
         return;

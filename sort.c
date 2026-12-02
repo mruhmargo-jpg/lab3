@@ -1,39 +1,58 @@
 #include "sort.h"
-void selectionsort(int *arr, int n) {
-    for (int i = 0; i < n - 1; i++) {
-        int mini = i;
-        for (int j = i + 1; j < n; j++) {
-            if (arr[j] < arr[mini]) {
-                mini = j;
-            }
+#include <stdlib.h>
+void selectionsort(List *list) {
+    if (list->head == NULL) return;
+    Node *sorted = NULL;
+    while (list->head != NULL) {
+        Node *min_prev = NULL;
+        Node *min = list->head;
+        Node *prev = NULL;
+        Node *cur = list->head;
+        while (cur != NULL) {
+            if (cur->data < min->data) { min = cur; min_prev = prev; }
+            prev = cur;
+            cur = cur->next;
         }
-        if (mini != i) {
-            int temp = arr[i];
-            arr[i] = arr[mini];
-            arr[mini] = temp;
-        }
+        if (min_prev == NULL) list->head = min->next;
+        else min_prev->next = min->next;
+        min->next = sorted;
+        sorted = min;
     }
+    list->head = sorted;
 }
-void quicksort(int *arr, int left, int right) {
-    if (left < right) {
-        int pivot = arr[left + (right - left) / 2];
-        int i = left;
-        int j = right;
-        while (i <= j) {
-            while (arr[i] < pivot) i++;
-            while (arr[j] > pivot) j--;
-            if (i <= j) {
-                int temp = arr[i];
-                arr[i] = arr[j];
-                arr[j] = temp;
-                i++;
-                j--;
-            }
+Node* partition(Node *head, Node **left, Node **right) {
+    int pivot = head->data;
+    Node *less = NULL, *greater = NULL;
+    Node *cur = head->next;
+    head->next = NULL;
+    while (cur != NULL) {
+        Node *next = cur->next;
+        if (cur->data < pivot) {
+            cur->next = less;
+            less = cur;
+        } else {
+            cur->next = greater;
+            greater = cur;
         }
-        if (left < j) quicksort(arr, left, j);
-        if (i < right) quicksort(arr, i, right);
+        cur = next;
     }
+    *left = less;
+    *right = greater;
+    return head;
 }
-void quicksort1(int *arr, int n) {
-    if (n > 1) quicksort(arr, 0, n - 1);
+Node* quicksort1(Node *head) {
+    if (head == NULL || head->next == NULL) return head;
+    Node *left, *right;
+    Node *pivot = partition(head, &left, &right);
+    left = quicksort1(left);
+    right = quicksort1(right);
+    pivot->next = right;
+    if (left == NULL) return pivot;
+    Node *cur = left;
+    while (cur->next != NULL) cur = cur->next;
+    cur->next = pivot;
+    return left;
+}
+void quicksort(List *list) {
+    list->head = quicksort1(list->head);
 }

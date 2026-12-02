@@ -6,7 +6,7 @@ typedef struct {
     int start;
     int end;
 } Queue;
-void init(Queue *q);
-void push(Queue *q, int value);
-void print(Queue *q);
+void queueinit(Queue *q);
+void queuepush(Queue *q, int value);
+void queueprint(Queue *q);
 #endif
