@@ -7,15 +7,21 @@
 #include "queue.h"
 #include "fileio.h"
 void printqueue(Queue *q) {
-    Node *cur = getfirst(q);
-    if (cur == NULL) {
+    if (isempty(q)) {
         printf("Очередь пуста\n");
         return;
     }
-    while (cur != NULL) {
-        printf("%d ", cur->data);
-        cur = cur->next;
+    Queue temp;
+    queueinit(&temp);
+    while (!isempty(q)) {
+        int val = queuepop(q);
+        printf("%d ", val);
+        queuepush(&temp, val);
     }
+    while (!isempty(&temp)) {
+        queuepush(q, queuepop(&temp));
+    }
+    queuefree(&temp);
     printf("\n");
 }
 void keyboardinput() {

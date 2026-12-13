@@ -90,7 +90,6 @@ void quicksort(Queue *q) {//быстрая сортировка
     while (!isempty(&greater)) {
         queuepush(q, queuepop(&greater));
     }
-    
     queuefree(&less);
     queuefree(&greater);
 }

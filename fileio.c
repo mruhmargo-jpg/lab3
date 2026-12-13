@@ -26,11 +26,17 @@ int readline(FILE *f, Queue *q) {
 int writequeue(char *filename, Queue *q) {
     FILE *file = fopen(filename, "w");
     if (!file) return 0;
-    Node *cur = q->start;
-    while (cur != NULL) {
-        fprintf(file, "%d ", cur->data);
-        cur = cur->next;
+    Queue temp;
+    queueinit(&temp);
+    while (!isempty(q)) {
+        int val = queuepop(q);
+        fprintf(file, "%d ", val);
+        queuepush(&temp, val);
     }
+    while (!isempty(&temp)) {
+        queuepush(q, queuepop(&temp));
+    }
+    queuefree(&temp);
     fclose(file);
     return 1;
 }
