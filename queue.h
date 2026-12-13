@@ -1,12 +1,19 @@
 #ifndef QUEUE_H
 #define QUEUE_H
-#define maxelem 100000
+typedef struct Node {
+    int data;
+    struct Node *next;
+} Node;
 typedef struct {
-    int data[maxelem];
-    int start;
-    int end;
+    Node *start;
+    Node *end;
 } Queue;
 void queueinit(Queue *q);
 void queuepush(Queue *q, int value);
-void queueprint(Queue *q);
+int queuepop(Queue *q);
+Node* getfirst(Queue *q);
+void queuefree(Queue *q);
+void selectionsort(Queue *q);
+void quicksort(Queue *q);
+int isempty(Queue *q);
 #endif

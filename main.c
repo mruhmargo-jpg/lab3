@@ -3,76 +3,91 @@
 #include <string.h>
 #include <time.h>
 #include <windows.h>
-#include "list.h"
+#include <limits.h>
 #include "queue.h"
-#include "sort.h"
 #include "fileio.h"
-void run_interactive() {
-    List list;
-    list_init(&list);
-    printf("Введите числа (буква для завершения):\n");
-    int val;
-    while (scanf("%d", &val) == 1) list_insert(&list, val);
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF);
-    if (list.head == NULL) { printf("Нет чисел\n"); return; }
-    Queue *q = (Queue*)malloc(sizeof(Queue));
-    queue_init(q);
-    Node *cur = list.head;
-    while (cur != NULL) { queue_push(q, cur->data); cur = cur->next; }
+void printqueue(Queue *q) {
+    Node *cur = getfirst(q);
+    if (cur == NULL) {
+        printf("Очередь пуста\n");
+        return;
+    }
+    while (cur != NULL) {
+        printf("%d ", cur->data);
+        cur = cur->next;
+    }
+    printf("\n");
+}
+void keyboardinput() {
+    Queue q;
+    queueinit(&q);
+    while (1) {
+        printf("Введите числа (буква для завершения):\n");
+        long long val;
+        int overflow = 0;
+        while (scanf("%lld", &val) == 1) {
+            if (val < INT_MIN || val > INT_MAX) {
+                printf("Переполнение! Введите числа заново:\n");
+                overflow = 1;
+                queuefree(&q);
+                queueinit(&q);
+                break;
+            } else {
+                queuepush(&q, (int)val);
+            }
+        }
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF);//очищаем буфер
+        if (overflow) continue;
+        if (q.start == NULL) { printf("Нет чисел\n"); return; }
+        break;
+    }
     printf("Очередь: ");
-    queue_print(q);
-    printf("Список: ");
-    list_print(&list);
-    write_list_to_file("data.txt", &list);
+    printqueue(&q);
+    writequeue("data.txt", &q);
     printf("Записано в data.txt\n");
-    clock_t start = clock();
-    selection_sort_list(&list);
-    clock_t end = clock();
-    printf("Сортировка: %f сек\n", (double)(end - start) / CLOCKS_PER_SEC);
+    selectionsort(&q);
+    printf("Сортировка выполнена\n");
     FILE *f = fopen("data.txt", "a");
     if (f) {
         fprintf(f, "\n");
-        Node *cur2 = list.head;
-        while (cur2 != NULL) { fprintf(f, "%d ", cur2->data); cur2 = cur2->next; }
+        Node *cur = q.start;
+        while (cur != NULL) { fprintf(f, "%d ", cur->data); cur = cur->next; }
         fclose(f);
     }
     printf("Отсортировано: ");
-    list_print(&list);
-    free(q);
-    list_free(&list);
+    printqueue(&q);
+    queuefree(&q);
 }
-void run_with_file(char *filename) {
+void runwithfile(char *filename) {
     FILE *f = fopen(filename, "r");
     if (!f) { printf("Нет файла\n"); return; }
-    List l1, l2;
-    list_init(&l1);
-    list_init(&l2);
-    read_line_into_list(f, &l1);
-    read_line_into_list(f, &l2);
+    Queue q;
+    queueinit(&q);
+    readline(f, &q);
     fclose(f);
     printf("Исходный:\n");
-    list_print(&l1);
+    printqueue(&q);
+    selectionsort(&q);
     printf("Отсортированный:\n");
-    list_print(&l2);
-    list_free(&l1);
-    list_free(&l2);
+    printqueue(&q);
+    queuefree(&q);
 }
 int main(int argc, char *argv[]) {
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
     if (argc == 3 && strcmp(argv[1], "--file") == 0) {
-        run_with_file(argv[2]);
+        runwithfile(argv[2]);
     } else {
         int repeat = 1;
         while (repeat) {
-            run_interactive();
+            keyboardinput();
             printf("Повторить? (1/0): ");
             int choice = 0;
             if (scanf("%d", &choice) == 1) repeat = (choice == 1);
             else repeat = 0;
             int c;
-            while ((c = getchar()) != '\n' && c != EOF);
+            while ((c = getchar()) != '\n' && c != EOF);//очищаем буфер ввода
         }
     }
     return 0;

@@ -1,22 +1,35 @@
 #include "fileio.h"
-#include <string.h>
-#include <stdlib.h>//для atoi
-int readline(FILE *f, int *buffer, int maxsize) {
-    char line[100000];
-    if (!fgets(line, sizeof(line), f)) return 0;
-    int count = 0;
-    char *token = strtok(line, " \n\r");//разбиваем по пробелам
-    while (token != NULL && count < maxsize) {
-        buffer[count++] = atoi(token);//превращаем в число
-        token = strtok(NULL, " \n\r");
+#include <stdlib.h>
+int readline(FILE *f, Queue *q) {
+    int val, c, found = 0;
+    while (1) {
+        c = getc(f);//берем 1 символ из файла
+        if (c == EOF) {
+            if (found == 0) return 0;
+            break;
+        }
+        if (c == '\n') {
+            if (found > 0) break;
+            continue;
+        }
+        ungetc(c, f); //символ не пробел и не \n то возвращаем
+        if (fscanf(f, "%d", &val) == 1) {//если число то хорошо
+            queuepush(q, val);
+            found++;
+        } else {
+            c = getc(f);
+            if (c == EOF) break;
+        }
     }
-    return count;
+    return found;
 }
-int writenumbers(char *filename, int *arr, int size) {
+int writequeue(char *filename, Queue *q) {
     FILE *file = fopen(filename, "w");
     if (!file) return 0;
-    for (int i = 0; i < size; i++) {
-        fprintf(file, "%d ", arr[i]);
+    Node *cur = q->start;
+    while (cur != NULL) {
+        fprintf(file, "%d ", cur->data);
+        cur = cur->next;
     }
     fclose(file);
     return 1;
