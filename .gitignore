@@ -1,0 +1,5 @@
+*.exe
+*.o
+data.txt
+test_*.txt
+graph.png
