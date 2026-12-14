@@ -4,6 +4,7 @@
 #include <windows.h>
 #include "queue.h"
 #include "fileio.h"
+#include "sort.h" 
 void bench(int size, char *fname) {
     FILE *f = fopen(fname, "w");
     if (!f) return;

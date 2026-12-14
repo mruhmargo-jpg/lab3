@@ -2,23 +2,13 @@
 #include <stdlib.h>
 int readline(FILE *f, Queue *q) {
     int val, c, found = 0;
-    while (1) {
-        c = getc(f);//берем 1 символ из файла
-        if (c == EOF) {
-            if (found == 0) return 0;
-            break;
-        }
-        if (c == '\n') {
-            if (found > 0) break;
-            continue;
-        }
-        ungetc(c, f); //символ не пробел и не \n то возвращаем
-        if (fscanf(f, "%d", &val) == 1) {//если число то хорошо
-            queuepush(q, val);
+    while ((c=getc(f)) != EOF) {//берем 1 символ из файла
+        if (c == '\n') break;
+        if ((c>='0' && c<='9') || c=='-'){
+            ungetc(c,f);//возвращаем символ обратно
+            fscanf(f,"%d",val);//читаем все число
+            queuepush(q,val);
             found++;
-        } else {
-            c = getc(f);
-            if (c == EOF) break;
         }
     }
     return found;

@@ -1,33 +1,27 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -std=c11
+lab3.exe: main.o queue.o fileio.o sort.o
+	gcc main.o queue.o fileio.o sort.o -o lab3.exe
 
-all: lab3
+queue.o: queue.c queue.h
+	gcc -c queue.c
 
-lab3: main.o queue.o fileio.o
-	gcc $(CFLAGS) -o lab3 main.o queue.o fileio.o
+fileio.o: fileio.c fileio.h queue.h
+	gcc -c fileio.c
 
-main.o: main.c
-	gcc $(CFLAGS) -c main.c -o main.o
+sort.o: sort.c sort.h queue.h
+	gcc -c sort.c
 
-queue.o: queue.c
-	gcc $(CFLAGS) -c queue.c -o queue.o
+main.o: main.c queue.h fileio.h sort.h
+	gcc -c main.c
 
-fileio.o: fileio.c
-	gcc $(CFLAGS) -c fileio.c -o fileio.o
+benchmark.exe: benchmark.o queue.o fileio.o sort.o
+	gcc benchmark.o queue.o fileio.o sort.o -o benchmark.exe
 
-benchmark: benchmark.o queue.o fileio.o
-	gcc $(CFLAGS) -o benchmark benchmark.o queue.o fileio.o
+benchmark.o: benchmark.c queue.h fileio.h sort.h
+	gcc -c benchmark.c
 
-benchmark.o: benchmark.c
-	gcc $(CFLAGS) -c benchmark.c -o benchmark.o
-
-run: lab3
-	.\lab3.exe
-
-runbench: benchmark
-	.\benchmark.exe
+.PHONY: all clean
 
 clean:
 	del *.o lab3.exe benchmark.exe
 
-.PHONY: all clean run runbench
+all: lab3.exe
