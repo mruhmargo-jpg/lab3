@@ -2,6 +2,6 @@
 #define FILEIO_H
 #include <stdio.h>
 #include "queue.h"
-int readline(FILE *f, Queue *q);
-int writequeue(char *filename, Queue *q);
+int read_line(FILE *f, Queue *q);
+int write_queue(char *filename, Queue *q);
 #endif

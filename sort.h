@@ -1,6 +1,6 @@
 #ifndef SORT_H
 #define SORT_H
 #include "queue.h"
-void selectionsort(Queue *q);
-void quicksort(Queue *q);
+void selection_sort(Queue *q);
+void quick_sort(Queue *q);
 #endif

@@ -7,27 +7,24 @@
 #include "queue.h"
 #include "fileio.h"
 #include "sort.h"
-void printqueue(Queue *q) {
-    if (isempty(q)) {
+void print_queue(Queue *q) {
+    if (q->start == NULL) {
         printf("Очередь пуста\n");
         return;
     }
-    Queue temp;
-    queueinit(&temp);
-    while (!isempty(q)) {
-        int val = queuepop(q);
+    Queue temp = {NULL, NULL};
+    while (q->start != NULL) {
+        int val = queue_pop(q);
         printf("%d ", val);
-        queuepush(&temp, val);
+        queue_push(&temp, val);
     }
-    while (!isempty(&temp)) {
-        queuepush(q, queuepop(&temp));
+    while (temp.start != NULL) {
+        queue_push(q, queue_pop(&temp));
     }
-    queuefree(&temp);
     printf("\n");
 }
-void keyboardinput() {
-    Queue q;
-    queueinit(&q);
+void keyboard_input() {
+    Queue q = {NULL, NULL};
     while (1) {
         printf("Введите числа (Enter для завершения):\n");
         long long val;
@@ -36,90 +33,99 @@ void keyboardinput() {
             if (val < INT_MIN || val > INT_MAX) {
                 printf("Переполнение! Введите числа заново:\n");
                 overflow = 1;
-                queuefree(&q);
-                queueinit(&q);
+                while (q.start != NULL) queue_pop(&q);
                 count = 0;
                 break;
             } else {
-                queuepush(&q, (int)val);
+                int ival = val;
+                queue_push(&q, ival);
                 count++;
             }
             int c = getchar();
             if (c == '\n') break;
             ungetc(c, stdin);
         }
-        
         if (overflow) continue;
         if (count == 0) { printf("Нет чисел\n"); return; }
         break;
     }
     printf("Очередь: ");
-    printqueue(&q);
+    print_queue(&q);
     printf("Выберите сортировку (1 - прямой выбор, 2 - быстрая):\n");
     int choice = 0;
     scanf("%d", &choice);
     while (getchar() != '\n');
     if (choice == 1) {
         printf("Сортировка прямым выбором:\n");
-        selectionsort(&q);
+        selection_sort(&q);
     } else if (choice == 2) {
         printf("Быстрая сортировка:\n");
-        quicksort(&q);
+        quick_sort(&q);
     } else {
         printf("Неверный выбор, используем прямой выбор\n");
-        selectionsort(&q);
+        selection_sort(&q);
     }
-    writequeue("data.txt", &q);
+    write_queue("data.txt", &q);
     printf("Записано в data.txt\n");
     FILE *f = fopen("data.txt", "a");
     if (f) {
         fprintf(f, "\n");
-        Queue temp;
-        queueinit(&temp);
-        while (!isempty(&q)) {
-            int val = queuepop(&q);
+        Queue temp = {NULL, NULL};
+        while (q.start != NULL) {
+            int val = queue_pop(&q);
             fprintf(f, "%d ", val);
-            queuepush(&temp, val);
+            queue_push(&temp, val);
         }
-        while (!isempty(&temp)) {
-            queuepush(&q, queuepop(&temp));
+        while (temp.start != NULL) {
+            queue_push(&q, queue_pop(&temp));
         }
-        queuefree(&temp);
         fclose(f);
     }
     printf("Отсортировано: ");
-    printqueue(&q);
-    queuefree(&q);
+    print_queue(&q);
+    while (q.start != NULL) queue_pop(&q);
 }
-void runwithfile(char *filename) {
+void run_with_file(char *filename) {
     FILE *f = fopen(filename, "r");
     if (!f) { printf("Нет файла\n"); return; }
-    Queue q;
-    queueinit(&q);
-    readline(f, &q);
+    Queue q = {NULL, NULL};
+    read_line(f, &q);
     fclose(f);
     printf("Исходный:\n");
-    printqueue(&q);
-    selectionsort(&q);
+    print_queue(&q);
+    printf("Выберите сортировку (1 - прямой выбор, 2 - быстрая):\n");
+    int choice = 0;
+    scanf("%d", &choice);
+    while (getchar() != '\n');
+    if (choice == 1) {
+        printf("Сортировка прямым выбором:\n");
+        selection_sort(&q);
+    } else if (choice == 2) {
+        printf("Быстрая сортировка:\n");
+        quick_sort(&q);
+    } else {
+        printf("Неверный выбор, используем прямой выбор\n");
+        selection_sort(&q);
+    }
     printf("Отсортированный:\n");
-    printqueue(&q);
-    queuefree(&q);
+    print_queue(&q);
+    while (q.start != NULL) queue_pop(&q);
 }
 int main(int argc, char *argv[]) {
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
     if (argc == 3 && strcmp(argv[1], "--file") == 0) {
-        runwithfile(argv[2]);
+        run_with_file(argv[2]);
     } else {
         int repeat = 1;
         while (repeat) {
-            keyboardinput();
-            printf("Повторить? (1/0): ");//ВЫБОР СДЕЛАТЬ
+            keyboard_input();
+            printf("Повторить? (1/0): ");
             int choice = 0;
             if (scanf("%d", &choice) == 1) repeat = (choice == 1);
             else repeat = 0;
             int c;
-            while ((c = getchar()) != '\n');//очищаем буфер ввода
+            while ((c = getchar()) != '\n');
         }
     }
     return 0;

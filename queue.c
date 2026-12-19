@@ -1,13 +1,6 @@
 #include "queue.h"
 #include <stdlib.h>
-void queueinit(Queue *q) {
-    q->start = NULL;
-    q->end = NULL;
-}
-int isempty(Queue *q) {
-    return q->start == NULL;
-}
-void queuepush(Queue *q, int value) {
+void queue_push(Queue *q, int value) {
     Node *n = (Node*)malloc(sizeof(Node));
     n->data = value;
     n->next = NULL;
@@ -19,7 +12,7 @@ void queuepush(Queue *q, int value) {
         q->end = n;
     }
 }
-int queuepop(Queue *q) {
+int queue_pop(Queue *q) {
     if (q->start == NULL) return 0;
     Node *temp = q->start;
     int val = temp->data;
@@ -27,10 +20,4 @@ int queuepop(Queue *q) {
     if (q->start == NULL) q->end = NULL;
     free(temp);
     return val;
-}
-Node* getfirst(Queue *q) {
-    return q->start;
-}
-void queuefree(Queue *q) {
-    while (q->start != NULL) queuepop(q);
 }

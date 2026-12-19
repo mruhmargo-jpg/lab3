@@ -1,60 +1,52 @@
+#include <stdio.h>
 #include "sort.h"
-void selectionsort(Queue *q) {//сортировка выбором
-    Queue result;
-    queueinit(&result);
+void selection_sort(Queue *q) {//сортировка выбором
+    Queue result = {NULL, NULL};
     int count = 0;
-    Queue temp;
-    queueinit(&temp);
-    while (!isempty(q)) {
-        int val = queuepop(q);
-        queuepush(&temp, val);
+    while (q->start != NULL) {
+        queue_push(&result, queue_pop(q));
         count++;
     }
-    while (!isempty(&temp)) {
-        queuepush(q, queuepop(&temp));
+    while (result.start != NULL) {
+        queue_push(q, queue_pop(&result));
     }
-    queuefree(&temp);
     for (int i = 0; i < count; i++) {
-        int min = queuepop(q);
+        int min = queue_pop(q);
         for (int j = 1; j < count - i; j++) {
-            int val = queuepop(q);
+            int val = queue_pop(q);
             if (val < min) {
-                queuepush(q, min);
+                queue_push(q, min);
                 min = val;
             } else {
-                queuepush(q, val);
+                queue_push(q, val);
             }
         }
-        queuepush(&result, min);
+        queue_push(&result, min);
     }
-    while (!isempty(&result)) {
-        queuepush(q, queuepop(&result));
+    while (result.start != NULL) {
+        queue_push(q, queue_pop(&result));
     }
-    queuefree(&result);
 }
-void quicksort(Queue *q) {//быстрая сортировка
-    if (isempty(q)) return;
-    int pivot = queuepop(q);
-    Queue less, greater;
-    queueinit(&less);
-    queueinit(&greater);
-    while (!isempty(q)) {
-        int val = queuepop(q);
+void quick_sort(Queue *q) {//быстрая сортировка
+    if (q->start == NULL) return;
+    int pivot = queue_pop(q);
+    Queue less = {NULL, NULL};
+    Queue greater = {NULL, NULL};
+    while (q->start != NULL) {
+        int val = queue_pop(q);
         if (val < pivot) {
-            queuepush(&less, val);
+            queue_push(&less, val);
         } else {
-            queuepush(&greater, val);
+            queue_push(&greater, val);
         }
     }
-    quicksort(&less);
-    quicksort(&greater);
-    while (!isempty(&less)) {
-        queuepush(q, queuepop(&less));
+    quick_sort(&less);
+    quick_sort(&greater);
+    while (less.start != NULL) {
+        queue_push(q, queue_pop(&less));
     }
-    queuepush(q, pivot);
-    while (!isempty(&greater)) {
-        queuepush(q, queuepop(&greater));
+    queue_push(q, pivot);
+    while (greater.start != NULL) {
+        queue_push(q, queue_pop(&greater));
     }
-    queuefree(&less);
-    queuefree(&greater);
 }

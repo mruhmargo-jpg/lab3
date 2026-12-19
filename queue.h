@@ -8,10 +8,7 @@ typedef struct {
     Node *start;
     Node *end;
 } Queue;
-void queueinit(Queue *q);
-void queuepush(Queue *q, int value);
-int queuepop(Queue *q);
-Node* getfirst(Queue *q);
-void queuefree(Queue *q);
-int isempty(Queue *q);
+void queue_push(Queue *q, int value);
+int queue_pop(Queue *q);
+char* queue_to_string();
 #endif
